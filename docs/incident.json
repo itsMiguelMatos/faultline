@@ -1,0 +1,119 @@
+{
+  "baseline_traces": 120,
+  "current_traces": 120,
+  "baseline_p95_ms": 79,
+  "current_p95_ms": 219,
+  "services": [
+    {
+      "service": "postgres",
+      "baseline": {
+        "median_exclusive_ms": 32.0,
+        "trace_count": 120
+      },
+      "current": {
+        "median_exclusive_ms": 173.0,
+        "trace_count": 120
+      },
+      "delta_ms": 141.0
+    },
+    {
+      "service": "cart",
+      "baseline": {
+        "median_exclusive_ms": 12.0,
+        "trace_count": 120
+      },
+      "current": {
+        "median_exclusive_ms": 12.0,
+        "trace_count": 120
+      },
+      "delta_ms": 0.0
+    },
+    {
+      "service": "checkout",
+      "baseline": {
+        "median_exclusive_ms": 25.0,
+        "trace_count": 120
+      },
+      "current": {
+        "median_exclusive_ms": 25.0,
+        "trace_count": 120
+      },
+      "delta_ms": 0.0
+    },
+    {
+      "service": "inventory",
+      "baseline": {
+        "median_exclusive_ms": 40.0,
+        "trace_count": 120
+      },
+      "current": {
+        "median_exclusive_ms": 40.0,
+        "trace_count": 120
+      },
+      "delta_ms": 0.0
+    },
+    {
+      "service": "payment",
+      "baseline": {
+        "median_exclusive_ms": 3.0,
+        "trace_count": 120
+      },
+      "current": {
+        "median_exclusive_ms": 3.0,
+        "trace_count": 120
+      },
+      "delta_ms": 0.0
+    }
+  ],
+  "slowest_trace": {
+    "trace": "incident-031",
+    "duration_ms": 219,
+    "spans": [
+      {
+        "id": "root",
+        "parent": null,
+        "service": "checkout",
+        "start_ms": 0,
+        "duration_ms": 219,
+        "exclusive_ms": 25.0,
+        "error": false
+      },
+      {
+        "id": "cart",
+        "parent": "root",
+        "service": "cart",
+        "start_ms": 5,
+        "duration_ms": 12,
+        "exclusive_ms": 12.0,
+        "error": false
+      },
+      {
+        "id": "inventory",
+        "parent": "root",
+        "service": "inventory",
+        "start_ms": 25,
+        "duration_ms": 40,
+        "exclusive_ms": 40.0,
+        "error": false
+      },
+      {
+        "id": "payment",
+        "parent": "root",
+        "service": "payment",
+        "start_ms": 25,
+        "duration_ms": 182,
+        "exclusive_ms": 3.0,
+        "error": false
+      },
+      {
+        "id": "db",
+        "parent": "payment",
+        "service": "postgres",
+        "start_ms": 28,
+        "duration_ms": 179,
+        "exclusive_ms": 179.0,
+        "error": false
+      }
+    ]
+  }
+}

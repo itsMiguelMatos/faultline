@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+/report.json
+/report.html
+/examples/*.jsonl
