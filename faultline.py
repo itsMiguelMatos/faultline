@@ -23,7 +23,7 @@ class Span:
             raise ValueError("trace, id and service must be nonempty")
         if self.parent is not None and not isinstance(self.parent, str):
             raise ValueError("parent must be a string or null")
-        if not all(math.isfinite(x) for x in (self.start_ms, self.end_ms)) or self.start_ms > self.end_ms:
+        if not all(type(x) in (int, float) and math.isfinite(x) for x in (self.start_ms, self.end_ms)) or self.start_ms > self.end_ms:
             raise ValueError("invalid span interval")
         if not isinstance(self.error, bool):
             raise ValueError("error must be boolean")
@@ -44,6 +44,9 @@ def covered(intervals):
     return total
 
 def inspect(spans):
+    spans = list(spans)
+    if not spans or len({s.trace for s in spans}) != 1:
+        raise ValueError("expected spans from exactly one trace")
     by_id = {}
     children = defaultdict(list)
     for s in spans:
@@ -100,7 +103,7 @@ def profile(traces):
             work[s["service"]] += s["exclusive_ms"]
         for service,value in work.items():
             per_service[service].append(value)
-    return {k:dict(median_exclusive_ms=median(v), trace_count=len(v)) for k,v in per_service.items()}
+    return {k:dict(median_exclusive_ms=median(v), p95_exclusive_ms=percentile(v,.95), trace_count=len(v)) for k,v in per_service.items()}
 
 def compare(baseline,current):
     b, c = profile(baseline),profile(current)
@@ -108,7 +111,8 @@ def compare(baseline,current):
     for service in sorted(b.keys() | c.keys()):
         before,after = b.get(service),c.get(service)
         delta = None if before is None or after is None else after["median_exclusive_ms"]-before["median_exclusive_ms"]
-        ranked.append(dict(service=service, baseline=before,current=after,delta_ms=delta))
+        tail_delta = None if before is None or after is None else after["p95_exclusive_ms"]-before["p95_exclusive_ms"]
+        ranked.append(dict(service=service, baseline=before,current=after,delta_ms=delta,p95_delta_ms=tail_delta))
     ranked.sort(key=lambda r: (r["delta_ms"] is not None, r["delta_ms"] or 0),reverse=True)
     return dict(baseline_traces=len(baseline),current_traces=len(current),
                 baseline_p95_ms=percentile([t["duration_ms"] for t in baseline],.95),
