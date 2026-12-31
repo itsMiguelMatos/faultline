@@ -84,13 +84,14 @@ def inspect(spans):
 
 def load(path):
     groups = defaultdict(list)
-    for line_no,line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(),1):
-        if line.strip():
-            try:
-                s = Span(**json.loads(line))
-                groups[s.trace].append(s)
-            except (ValueError, TypeError) as e:
-                raise ValueError(f"{path}:{line_no}: {e}") from e
+    with Path(path).open(encoding="utf-8") as source:
+        for line_no,line in enumerate(source,1):
+            if line.strip():
+                try:
+                    s = Span(**json.loads(line))
+                    groups[s.trace].append(s)
+                except (ValueError, TypeError) as e:
+                    raise ValueError(f"{path}:{line_no}: {e}") from e
     if not groups:
         raise ValueError("no traces")
     return [inspect(group) for _,group in sorted(groups.items())]
