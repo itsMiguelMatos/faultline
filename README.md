@@ -8,6 +8,8 @@ Faultline compares two sets of distributed traces, reconstructs their span trees
 
 [Incident report](docs/incident.html) · [Raw findings](docs/incident.json) · [Test suite](tests/test_core.py)
 
+[Engineering code review](docs/code-review.md) · [Regression tests](tests/test_review_regressions.py)
+
 ## The incident
 
 A checkout endpoint starts exceeding its latency budget. Both the API and payment service report longer inclusive durations. Blaming all three components would be misleading: the payment service is waiting on PostgreSQL.
